@@ -163,12 +163,67 @@
             <div id="error" class="error hidden"></div>
         </main>
 
+        <!-- Methodology & About Section -->
+        <section class="explainer">
+            <h2>Methodology</h2>
+
+            <h3>How is the "Needs Target" calculated?</h3>
+            <p>Each area receives a <strong>locally calculated</strong> housing needs target based on its own demographics, not a single national benchmark. The target has two components:</p>
+            <ol>
+                <li><strong>Growth Demand:</strong> The area's 5-year annualized population growth rate is divided by the average Canadian household size (2.47 persons) to estimate how many new housing units are needed each year to house new residents.</li>
+                <li><strong>Replacement Demand:</strong> Approximately 0.2% of existing housing stock needs replacing annually due to demolitions, conversions, and units becoming uninhabitable. This adds roughly 0.85 starts per 1,000 residents.</li>
+            </ol>
+            <p>A minimum target floor of 2.0 starts per 1,000 is applied even for areas with declining populations, since replacement housing is always needed.</p>
+
+            <h3>How are areas classified?</h3>
+            <p>Each area is scored using a <strong>weighted blend</strong> of two ratios:</p>
+            <ul>
+                <li><strong>60% &mdash; Ratio to local need:</strong> How the area's 3-year average housing starts compare to its own needs-based target. This rewards areas that are meeting their growth-driven demand.</li>
+                <li><strong>40% &mdash; Ratio to national average:</strong> How the area's starts per 1,000 compare to the Canadian national average. This provides a common benchmark across all areas.</li>
+            </ul>
+            <p>The combined score determines the classification:</p>
+            <table class="method-table">
+                <thead>
+                    <tr><th>Combined Score</th><th>Classification</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>&lt; 0.50</td><td>Underbuilding</td></tr>
+                    <tr><td>0.50 &ndash; 0.79</td><td>Below Average</td></tr>
+                    <tr><td>0.80 &ndash; 1.20</td><td>On Pace</td></tr>
+                    <tr><td>1.21 &ndash; 2.00</td><td>Building Boom</td></tr>
+                    <tr><td>&gt; 2.00</td><td>Surge</td></tr>
+                </tbody>
+            </table>
+
+            <h3>What is the "Annual Gap"?</h3>
+            <p>The annual gap shows how many additional housing starts per year an area needs to meet its needs target &mdash; or how many surplus units it is producing. A <span class="gap-deficit">negative number (deficit)</span> means the area is falling short; a <span class="gap-surplus">positive number (surplus)</span> means it is exceeding its target.</p>
+
+            <h3>Data Sources</h3>
+            <ul>
+                <li><strong>Housing starts:</strong> <a href="https://www.cmhc-schl.gc.ca/professionals/housing-markets-data-and-research/housing-data/data-tables" target="_blank">CMHC Housing Market Information Portal</a> and Statistics Canada tables <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3410012601" target="_blank">34-10-0126-01</a> (province) and <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3410015601" target="_blank">34-10-0156-01</a> (CMA)</li>
+                <li><strong>Population:</strong> Statistics Canada tables <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000901" target="_blank">17-10-0009-01</a> (province), <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801" target="_blank">17-10-0148-01</a> (CMA), and <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710015501" target="_blank">17-10-0155-01</a> (CSD)</li>
+                <li><strong>Zone &amp; neighbourhood geography:</strong> CMHC survey zone and neighbourhood boundary files via the <a href="https://github.com/mountainMath/cmhc" target="_blank">cmhc R package</a></li>
+            </ul>
+
+            <h3>Limitations</h3>
+            <ul>
+                <li>The replacement rate (0.2%) and household size (2.47) are national constants &mdash; in reality these vary by region.</li>
+                <li>The model does not account for vacancy rates, housing prices, or affordability pressures, which affect actual housing need.</li>
+                <li>CMA-level dwelling type data from Statistics Canada only distinguishes single-detached vs. multiples; the full 4-type breakdown is available for provinces and municipalities.</li>
+                <li>Small areas (under 50,000 population) can show volatile per-capita metrics due to small sample sizes.</li>
+            </ul>
+
+            <h3>Acknowledgements</h3>
+            <p>This project is a Canadian adaptation of <a href="https://justincgohn.github.io/building-gap/" target="_blank">The Building Gap</a> by Justin Gohn, which visualizes U.S. housing permit data at the county level. The Canadian version uses CMHC and Statistics Canada data to provide a similar analysis for Canadian provinces, metro areas, municipalities, and CMHC survey zones.</p>
+        </section>
+
         <footer>
             <p>Data: <a href="https://www.cmhc-schl.gc.ca/professionals/housing-markets-data-and-research/housing-data/data-tables" target="_blank">CMHC</a> / <a href="https://www150.statcan.gc.ca/" target="_blank">Statistics Canada</a> (2000&ndash;2024)</p>
             <p>Last updated: March 2026</p>
+            <p>Built by <a href="https://www.linkedin.com/in/jschellenberg/" target="_blank">Jason Schellenberg</a></p>
         </footer>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
 </body>
 </html>

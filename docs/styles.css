@@ -760,9 +760,84 @@ h1 {
     display: none;
 }
 
+/* Explainer / Methodology Section */
+.explainer {
+    margin-top: 3rem;
+    padding: 2rem;
+    background-color: #f9fafb;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    line-height: 1.7;
+    color: #374151;
+}
+
+.explainer h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0f766e;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #0d9488;
+}
+
+.explainer h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.explainer p,
+.explainer li {
+    font-size: 0.925rem;
+    margin-bottom: 0.5rem;
+}
+
+.explainer ol,
+.explainer ul {
+    padding-left: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.explainer a {
+    color: #0f766e;
+    text-decoration: none;
+}
+
+.explainer a:hover {
+    text-decoration: underline;
+}
+
+.method-table {
+    width: 100%;
+    max-width: 400px;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.9rem;
+}
+
+.method-table th,
+.method-table td {
+    padding: 0.5rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.method-table th {
+    font-weight: 600;
+    color: #1a1a1a;
+    background: #f3f4f6;
+}
+
+.method-table td:first-child {
+    font-family: monospace;
+    color: #6b7280;
+}
+
 /* Footer */
 footer {
-    margin-top: 4rem;
+    margin-top: 2rem;
     text-align: center;
     color: #888;
     font-size: 0.875rem;

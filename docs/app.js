@@ -199,7 +199,10 @@ function renderCircleMap(prefix) {
         const ts = geo.time_series[String(selectedYear)];
         if (!ts) continue;
 
-        const color = getClassColor(geo.classification);
+        // Dynamic color based on selected year's ratio to national avg
+        const natAvg = startsData.meta.national_avg[String(selectedYear)] || 1;
+        const ratio = natAvg > 0 ? (ts.per_1k / natAvg) : 1;
+        const color = getColor(ratio);
 
         // CSDs get smaller circles than CMAs
         const isCsd = prefix === 'CSD_';
@@ -445,8 +448,12 @@ function styleProvinceFeature(feature) {
         return { fillColor: '#f5f5f5', fillOpacity: 0.5, color: '#ccc', weight: 1 };
     }
 
+    // Use dynamic ratio-based color for the selected year
+    const natAvg = startsData.meta.national_avg[String(selectedYear)] || 1;
+    const ratio = natAvg > 0 ? (ts.per_1k / natAvg) : 1;
+
     return {
-        fillColor: getClassColor(geo.classification),
+        fillColor: getColor(ratio),
         fillOpacity: 0.75,
         color: '#fff',
         weight: 2
@@ -485,12 +492,14 @@ function onEachProvinceFeature(feature, layer) {
 // =============================================================
 
 function getColor(ratio) {
-    if (ratio < 0.5) return '#b91c1c';
-    if (ratio < 0.8) return '#ef4444';
-    if (ratio < 0.95) return '#fca5a5';
-    if (ratio <= 1.2) return '#f5f5f5';
-    if (ratio <= 2.0) return '#5eead4';
-    return '#0d9488';
+    // Thresholds aligned with classification bands
+    if (ratio < 0.5) return '#b91c1c';      // Underbuilding (deep red)
+    if (ratio < 0.65) return '#ef4444';      // Below Average - low (red)
+    if (ratio < 0.8) return '#fca5a5';       // Below Average - high (light red)
+    if (ratio <= 1.2) return '#d4d4d4';      // On Pace (neutral grey)
+    if (ratio <= 1.6) return '#5eead4';      // Building Boom - low (light teal)
+    if (ratio <= 2.0) return '#14b8a6';      // Building Boom - high (teal)
+    return '#0d9488';                         // Surge (deep teal)
 }
 
 // Color based on classification (consistent with badge)

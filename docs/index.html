@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Building Gap — Canada</title>
+    <meta name="description" content="Are we building enough housing? See housing starts per capita for every Canadian province and metro area on an interactive map.">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>The Building Gap &mdash; Canada</h1>
+            <p class="subtitle">Are we building enough housing?</p>
+        </header>
+
+        <main>
+            <div class="search-section">
+                <div class="input-group">
+                    <label for="geo-search">Find a Province, Metro Area, or Municipality</label>
+                    <input type="text" id="geo-search" placeholder="Type a name..." autocomplete="off">
+                    <div id="autocomplete-list" class="autocomplete-items"></div>
+                </div>
+                <button id="search-btn" class="search-button">Show Gap</button>
+            </div>
+
+            <div class="examples">
+                <span>Try:</span>
+                <button class="example-btn" data-geo="PR_35">Ontario</button>
+                <button class="example-btn" data-geo="CMA_535">Toronto</button>
+                <button class="example-btn" data-geo="CMA_933">Vancouver</button>
+                <button class="example-btn" data-geo="CMA_825">Calgary</button>
+                <button class="example-btn" data-geo="CMA_462">Montréal</button>
+            </div>
+
+            <!-- Loading spinner -->
+            <div id="loading" class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Loading data...</p>
+            </div>
+
+            <!-- Map section -->
+            <div id="map-section" class="map-section hidden">
+                <div class="layer-toggle">
+                    <button id="layer-provinces" class="layer-btn active">Provinces</button>
+                    <button id="layer-cmas" class="layer-btn">Metro Areas</button>
+                    <button id="layer-csds" class="layer-btn">Municipalities</button>
+                </div>
+
+                <!-- Drill-down bar (hidden by default) -->
+                <div id="drilldown-bar" class="drilldown-bar hidden">
+                    <button id="drilldown-back" class="drilldown-back-btn">&larr; Back to Canada</button>
+                    <span id="drilldown-title" class="drilldown-title"></span>
+                    <div class="sublevel-toggle">
+                        <button id="sublevel-zones" class="sublevel-btn active">Zones</button>
+                        <button id="sublevel-nbhd" class="sublevel-btn">Neighbourhoods</button>
+                    </div>
+                </div>
+
+                <div id="map" class="map-container"></div>
+
+                <div class="slider-section">
+                    <button id="play-btn" class="play-button" title="Play animation">&#9654;</button>
+                    <input type="range" id="year-slider" min="2000" max="2024" value="2024" step="1">
+                    <span id="year-display" class="year-display">2024</span>
+                </div>
+
+                <div class="map-legend">
+                    <span class="legend-label">Underbuilding</span>
+                    <div class="legend-scale">
+                        <span style="background:#b91c1c"></span>
+                        <span style="background:#ef4444"></span>
+                        <span style="background:#d4d4d4; border:1px solid #bbb"></span>
+                        <span style="background:#5eead4"></span>
+                        <span style="background:#0d9488"></span>
+                    </div>
+                    <span class="legend-label">Building Boom</span>
+                </div>
+            </div>
+
+            <!-- Detail panel -->
+            <div id="results" class="results hidden">
+                <button id="back-to-map" class="back-button">&larr; Back to map</button>
+
+                <div class="hero-section">
+                    <div id="geo-title" class="county-title"></div>
+                    <div class="hero-stat">
+                        <span id="hero-value" class="hero-value"></span>
+                        <span class="hero-unit">starts per 1,000 residents</span>
+                    </div>
+                    <div class="hero-badge-row">
+                        <span id="classification-badge" class="classification-badge"></span>
+                    </div>
+                    <div class="percentile-display">
+                        <span class="percentile-bar">
+                            <span id="percentile-fill" class="percentile-fill"></span>
+                        </span>
+                        <span id="percentile-text" class="percentile-text"></span>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <span class="stat-label">Latest Year Total</span>
+                        <span id="stat-total" class="stat-value"></span>
+                        <span id="stat-total-sub" class="stat-sublabel"></span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Peak Year</span>
+                        <span id="stat-peak" class="stat-value"></span>
+                        <span id="stat-peak-sub" class="stat-sublabel"></span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Streak</span>
+                        <span id="stat-streak" class="stat-value"></span>
+                        <span id="stat-streak-sub" class="stat-sublabel"></span>
+                    </div>
+                </div>
+
+                <div class="needs-row">
+                    <div class="stat-card needs-card">
+                        <span class="stat-label">Needs-Based Target</span>
+                        <span id="stat-target" class="stat-value"></span>
+                        <span id="stat-target-sub" class="stat-sublabel"></span>
+                    </div>
+                    <div class="stat-card needs-card">
+                        <span class="stat-label">Annual Gap</span>
+                        <span id="stat-gap" class="stat-value"></span>
+                        <span id="stat-gap-sub" class="stat-sublabel"></span>
+                    </div>
+                    <div class="stat-card needs-card">
+                        <span class="stat-label">Pop. Growth</span>
+                        <span id="stat-popgrowth" class="stat-value"></span>
+                        <span id="stat-popgrowth-sub" class="stat-sublabel"></span>
+                    </div>
+                </div>
+
+                <div class="chart-panel">
+                    <h2>Starts Per 1,000 Over Time</h2>
+                    <div class="chart-container ts-chart">
+                        <canvas id="time-series-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-panel">
+                    <h2>Housing Starts by Dwelling Type</h2>
+                    <div class="chart-container breakdown-chart">
+                        <canvas id="breakdown-chart"></canvas>
+                    </div>
+                </div>
+
+                <div id="insight-callout" class="insight-callout"></div>
+
+                <div id="small-pop-notice" class="small-county-notice hidden">
+                    <strong>Note:</strong> This area has fewer than 50,000 residents. Small populations can produce volatile per-capita metrics.
+                </div>
+            </div>
+
+            <div id="error" class="error hidden"></div>
+        </main>
+
+        <footer>
+            <p>Data: <a href="https://www.cmhc-schl.gc.ca/professionals/housing-markets-data-and-research/housing-data/data-tables" target="_blank">CMHC</a> / <a href="https://www150.statcan.gc.ca/" target="_blank">Statistics Canada</a> (2000&ndash;2024)</p>
+            <p>Last updated: March 2026</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
